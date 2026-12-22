@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src &#39;self&#39; data:; style-src &#39;unsafe-inline&#39;"><title>Interface audit</title><style>body{font:17px/1.6 system-ui;color:#18314a;max-width:960px;margin:auto;padding:4vw;overflow-wrap:anywhere}
+h1,h2{line-height:1.2}h2{margin-top:2em;border-bottom:2px solid #087968}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+img{max-width:100%;max-height:75vh}a{color:#006b60}pre{white-space:pre-wrap}</style><body><h1 id="interface-audit">Interface audit</h1>
+<p>Clinic appointment booking · local demo</p>
+<p>One page was checked. Review automated findings before acting on
+them.</p>
+<table>
+<thead>
+<tr>
+<th>Viewport</th>
+<th>Overflow (px)</th>
+<th>Previous overflow (px)</th>
+<th>Missing alt</th>
+<th>Empty buttons¹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>320 × 720</td>
+<td>680</td>
+<td>—</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>390 × 844</td>
+<td>610</td>
+<td>—</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>768 × 1024</td>
+<td>232</td>
+<td>—</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1440 × 900</td>
+<td>0</td>
+<td>—</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>¹ Check these buttons manually for accessible names. The count
+includes hidden elements.</p>
+<h2 id="what-to-check-first">What to check first</h2>
+<p>At viewport widths of 320, 390, 768 px, the page is wider than the
+viewport. Check fixed widths, grid layout and long strings. Repeat the
+measurements after making changes.</p>
+<h2 id="impeccable">Impeccable</h2>
+<ul>
+<li>url — 5 findings. ai-color-palette, gray-on-color, low-contrast,
+undersized-ui-text</li>
+<li>source — 4 findings. ai-color-palette, gray-on-color, low-contrast,
+undersized-ui-text</li>
+</ul>
+<h2 id="code-review-recommendations">Code review recommendations</h2>
+<p><strong>P1 · Mobile booking.</strong> The main section has a fixed
+width of 1000 px and three fixed columns. Use a maximum width and stack
+actions on narrow screens. Verify that all three actions are reachable
+without horizontal scrolling.</p>
+<p><strong>P1 · Keyboard navigation.</strong> The booking button has no
+focus outline. Add a visible <code>:focus-visible</code> style and
+verify it using Tab.</p>
+<p><strong>P2 · First screen.</strong> The technical label and cloud
+architecture copy take space away from booking. Make booking the primary
+action and keep results and contact options nearby.</p>
+<h2 id="screenshots">Screenshots</h2>
+<p><img src="320.png" alt="Current view, 320 px" /></p>
+<p><img src="390.png" alt="Current view, 390 px" /></p>
+<p><img src="768.png" alt="Current view, 768 px" /></p>
+<p><img src="1440.png" alt="Current view, 1440 px" /></p>
+<h2 id="scope-and-limitations">Scope and limitations</h2>
+<p>Keyboard navigation, interactive states, content and primary tasks
+require separate review. No overall score was assigned.</p>
+</body></html>

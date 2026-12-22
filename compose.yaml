@@ -1,0 +1,16 @@
+services:
+  audit:
+    build: ./service
+    ports:
+      - "127.0.0.1:8787:8080"
+    init: true
+    shm_size: 512mb
+    mem_limit: 2g
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      AI_URL: ${AI_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_KEY: ${AI_KEY:-}

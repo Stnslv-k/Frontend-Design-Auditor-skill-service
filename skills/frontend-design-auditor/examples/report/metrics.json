@@ -1,0 +1,57 @@
+{
+  "url": "http://127.0.0.1:8733",
+  "screens": {
+    "320": {
+      "overflow": 680,
+      "alt": 0,
+      "empty": 0,
+      "h1": 1,
+      "elements": [
+        2,
+        0,
+        0,
+        1
+      ]
+    },
+    "390": {
+      "overflow": 610,
+      "alt": 0,
+      "empty": 0,
+      "h1": 1,
+      "elements": [
+        2,
+        0,
+        0,
+        1
+      ]
+    },
+    "768": {
+      "overflow": 232,
+      "alt": 0,
+      "empty": 0,
+      "h1": 1,
+      "elements": [
+        2,
+        0,
+        0,
+        1
+      ]
+    },
+    "1440": {
+      "overflow": 0,
+      "alt": 0,
+      "empty": 0,
+      "h1": 1,
+      "elements": [
+        2,
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "detector": {
+    "url": "5",
+    "source": "4"
+  }
+}

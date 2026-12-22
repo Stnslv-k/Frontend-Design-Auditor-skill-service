@@ -1,0 +1,10 @@
+.env
+/Frontend-Design-Auditor-skill-service.zip
+node_modules
+__pycache__
+vendor
+
+.DS_Store
+reports/
+*.pem
+*.key

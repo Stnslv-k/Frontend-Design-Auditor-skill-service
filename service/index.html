@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Open Audit</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f1;color:#172f2a;font:16px/1.5 system-ui;margin:0}main{max-width:1020px;margin:auto;padding:4vw 5vw}header,nav,form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #bac6bf;padding-bottom:20px}b{font-size:21px}h1{font:normal clamp(36px,6vw,68px)/1.06 Georgia;margin:60px 0 24px}input,button{font:inherit;border-radius:7px;padding:14px;border:1px solid #98a9a3}input[type=url]{flex:1;min-width:190px}button{background:#095848;color:white;cursor:pointer;border:0}button:disabled{opacity:.55}small,label{color:#475c55}label{display:block;margin:14px 0}label[hidden]{display:none}article{border-top:1px solid #bac6bf;padding:24px 0;break-inside:avoid}img{max-width:100%;max-height:520px;border:1px solid #ccc}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}nav button{padding:8px 16px}#status{font-weight:600}a{color:#095848}@media print{form,nav,label,header,h1,#status,small{display:none}main{padding:0}}
+</style><main><header><b>Open Audit</b><small>Local website audit</small></header>
+<h1>How does your site look<br>on different screens?</h1>
+<form><input aria-label="Website URL" type="url" placeholder="https://example.com" required><button>Run audit</button></form>
+<label hidden><input type="checkbox"> Send the 390 px and 1440 px screenshots and audit findings to the configured AI provider</label>
+<small id="note">Check one public page. No account or AI key required.</small>
+<p id="status" role="status"></p><section></section></main>
+<script>
+const get=s=>document.querySelector(s),out=get('section'),statusEl=get('#status'),ai=get('[type=checkbox]');
+fetch('/config').then(r=>r.json()).then(x=>get('label').hidden=!x.ai);
+function add(parent,tag,text){let e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function save(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+get('form').onsubmit=async e=>{
+e.preventDefault();out.replaceChildren();const url=get('[type=url]').value;
+const button=get('form button');button.disabled=true;statusEl.textContent='Checking four screen sizes. This may take a few minutes…';
+try{
+const res=await fetch('/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,ai:ai.checked})});
+const data=await res.json();if(!res.ok)throw Error(data.detail);
+statusEl.textContent='Screens checked: '+data.rows.filter(x=>!x.error).length+' of '+data.rows.length;
+let nav=add(out,'nav',''),report=add(out,'div','');add(report,'h2',new URL(url).hostname+' · '+new Date().toLocaleString('en-US'));
+add(report,'p','Screenshots show the initial viewport. Accessibility checks cover selected rules. The card count alone does not indicate a problem.');
+if(data.ai){add(report,'h2','AI recommendations');add(report,'pre',data.ai)}
+for(const r of data.rows){
+let block=add(report,'article','');add(block,'h2',r.width+' px');
+if(r.error){add(block,'p','Could not capture this screen.');continue}
+add(block,'p',r.address);
+let lines=[r.overflow?'Horizontal overflow: '+r.overflow+' px. Check fixed widths and long strings.':'No horizontal overflow detected.',
+'H1 headings: '+r.h1+' · Images without alt attributes: '+r.missing+' · Text elements below 12 px: '+r.small+' · Elements with card in the class name: '+r.cards,
+r.blocked?'Failed or blocked requests: '+r.blocked+'. Compare the screenshot with the original page.':'',
+r.issues===null?'axe-core could not complete the check.':r.issues.length?'Accessibility issues found by axe-core':'No violations found by the selected axe-core rules.'];
+for(const i of r.issues||[])lines.push('• '+i.impact+' · '+i.id+' × '+i.n+' — '+i.fix+' ('+i.target+')');
+add(block,'pre',lines.filter(Boolean).join('\n\n'));let image=add(block,'img','');image.src='data:image/jpeg;base64,'+r.image;image.alt='Screenshot at '+r.width+' px'}
+add(nav,'button','Markdown').onclick=()=>save('DESIGN-AUDIT.md',Array.from(report.querySelectorAll('h2,p,pre')).map(n=>(n.tagName==='H2'?'## ':'')+n.textContent.replaceAll('<','&lt;')).join('\n\n'),'text/markdown');
+add(nav,'button','HTML with screenshots').onclick=()=>save('report.html','<!doctype html><html lang="en"><title>Website audit</title><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">'+get('style').outerHTML+'<main>'+report.outerHTML+'</main></html>','text/html');
+add(nav,'button','Print / PDF').onclick=()=>window.print();
+}catch(err){statusEl.textContent=err.message}finally{button.disabled=false}
+}
+</script></html>
