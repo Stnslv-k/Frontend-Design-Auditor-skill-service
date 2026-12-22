@@ -19,12 +19,18 @@ async def test():
     def mock_client(**kwargs): return original(transport=httpx.MockTransport(stub),**kwargs)
     launch=BrowserType.launch
     async def test_launch(self,**kw):
-        return await launch(self,executable_path=os.getenv("TEST_BROWSER"),**kw)
+        try:
+            return await launch(self,executable_path=os.getenv("TEST_BROWSER"),**kw)
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            raise
     async with original(transport=httpx.ASGITransport(app=app.app),base_url='http://localhost:8787') as c:
         assert (await c.get('/')).status_code==200
         assert (await c.post('/audit',json={'url':'http://localhost'})).status_code==400
         with patch.object(app,'resolve',resolve),patch.object(httpx,'AsyncClient',mock_client),patch.object(BrowserType,'launch',test_launch):
             response=await c.post('/audit',json={'url':'https://example.org'})
+            assert response.status_code == 200, response.json().get('detail')
             rows=response.json()['rows']
             print([(r['width'],r['overflow'],len(r['issues'])) for r in rows])
             assert len(rows)==4 and rows[0]['overflow']>=610 and rows[1]['overflow']==0 and rows[0]['issues']
