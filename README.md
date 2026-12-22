@@ -1,6 +1,5 @@
 # Frontend Design Auditor
 
-[![Service checks](https://github.com/Stnslv-k/Frontend-Design-Auditor-skill-service/actions/workflows/check.yml/badge.svg)](https://github.com/Stnslv-k/Frontend-Design-Auditor-skill-service/actions/workflows/check.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-176052)](LICENSE)
 
 Check how a page fits four screen sizes, find accessibility issues and share a report with screenshots. Run the local web app with Docker or use the standalone skill to trace findings back to your code.
