@@ -24,6 +24,15 @@ The last test launches real Chromium on mocked HTML with external network reques
 
 ## Evidence
 
+### Design review · 2026-12-23
+
+- Repeated the Compose checks above on Docker Desktop (Engine 28.0.4, Linux arm64, Compose 2.34.0) in a clean source copy without `.env`. Used `docker compose up --build` after the pull build. Verified loopback binding, hidden AI option, mocked consent and timeout, relative CSS, private destination rejection, redirects and template patterns at all four widths.
+- Chrome exercised a rejected URL, retry, example.com, a simulated partial capture and escaped AI output. Impeccable scanned all four HTML snapshots. Inspected Markdown, offline HTML screenshots and the first printed PDF page. Stopped the test project with `docker compose down`.
+- The standalone collector and comparison reproduced all four screenshots byte for byte. Impeccable reported five URL findings and four source findings. The fixture stayed unchanged. The sample report includes additional editorial judgment.
+- Live provider calls, Hallmark and other architectures were not tested in this pass. Validation runs locally. No GitHub Actions workflow is included.
+
+### Earlier checks
+
 2026-12-22 · macOS arm64 · Python 3.12 · Playwright 1.62.0 · installed Google Chrome
 
 - Docker Desktop 4.40.0, desktop-linux, Engine 28.0.4 linux/arm64, Compose 2.34.0. After disk space was freed, `docker compose build --pull` and `docker compose up -d` succeeded. A clean source copy without `.env` passed `docker compose up --build` using the local build cache. Confirmed loopback binding on port 8787 and AI disabled. In-container `python test_local.py` passed with Chromium sandbox requested. Repeated the browser checks below against the container, inspected four screenshots and the PDF, and ran `docker compose down`. Remote CI and other architectures remain unverified.

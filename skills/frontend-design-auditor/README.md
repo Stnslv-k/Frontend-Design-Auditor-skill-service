@@ -6,6 +6,8 @@ Review a website from a trusted preview, screenshots or source code. Collect res
 
 ## Choose a workflow
 
+For a standalone prompt, copy the [design review brief](references/design-review.md) into your agent and provide a URL, source directory or screenshots. It covers product identity, hierarchy, generic patterns, Impeccable, optional Hallmark, responsive behavior and verification.
+
 | Mode | Agent behavior |
 | --- | --- |
 | audit | Review the interface and report findings without editing application files. Default. |

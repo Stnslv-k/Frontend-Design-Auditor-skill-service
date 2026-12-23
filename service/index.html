@@ -2,10 +2,10 @@
 <style>
 *{box-sizing:border-box}body{background:#f5f6f1;color:#172f2a;font:16px/1.5 system-ui;margin:0}main{max-width:1020px;margin:auto;padding:4vw 5vw}header,nav,form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #bac6bf;padding-bottom:20px}b{font-size:21px}h1{font:normal clamp(36px,6vw,68px)/1.06 Georgia;margin:60px 0 24px}input,button{font:inherit;border-radius:7px;padding:14px;border:1px solid #98a9a3}input[type=url]{flex:1;min-width:190px}button{background:#095848;color:white;cursor:pointer;border:0}button:disabled{opacity:.55}small,label{color:#475c55}label{display:block;margin:14px 0}label[hidden]{display:none}article{border-top:1px solid #bac6bf;padding:24px 0;break-inside:avoid}img{max-width:100%;max-height:520px;border:1px solid #ccc}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}nav button{padding:8px 16px}#status{font-weight:600}a{color:#095848}@media print{form,nav,label,header,h1,#status,small{display:none}main{padding:0}}
 </style><main><header><b>Open Audit</b><small>Local website audit</small></header>
-<h1>How does your site look<br>on different screens?</h1>
+<h1>What makes your design<br>feel generic?</h1>
 <form><input aria-label="Website URL" type="url" placeholder="https://example.com" required><button>Run audit</button></form>
 <label hidden><input type="checkbox"> Send the 390 px and 1440 px screenshots and audit findings to the configured AI provider</label>
-<small id="note">Check one public page. No account or AI key required.</small>
+<small id="note">Review visual hierarchy, repeated patterns and copy with Impeccable and layout checks. Compare four screen sizes. No AI key required.</small>
 <p id="status" role="status"></p><section></section></main>
 <script>
 const get=s=>document.querySelector(s),out=get('section'),statusEl=get('#status'),ai=get('[type=checkbox]');
@@ -20,8 +20,37 @@ const res=await fetch('/audit',{method:'POST',headers:{'Content-Type':'applicati
 const data=await res.json();if(!res.ok)throw Error(data.detail);
 statusEl.textContent='Screens checked: '+data.rows.filter(x=>!x.error).length+' of '+data.rows.length;
 let nav=add(out,'nav',''),report=add(out,'div','');add(report,'h2',new URL(url).hostname+' · '+new Date().toLocaleString('en-US'));
-add(report,'p','Screenshots show the initial viewport. Accessibility checks cover selected rules. The card count alone does not indicate a problem.');
+add(report,'h2','Design review');
+add(report,'p','These patterns are prompts for review. They cannot establish who made the design. Keep conventions that help visitors complete their task.');
+const signals=new Map(),rules=new Map(),scanned=[],measured=[];
+for(const r of data.rows){
+  if(r.design?.signals){
+    measured.push(r.width);
+    for(const s of r.design.signals){
+      const key=s.topic+' · '+s.evidence;
+      if(!signals.has(key))signals.set(key,{check:s.check,widths:[]});
+      signals.get(key).widths.push(r.width);
+    }
+  }
+  if(r.design?.rules){
+    scanned.push(r.width);
+    for(const [id,rule] of Object.entries(r.design.rules)){
+      if(!rules.has(id))rules.set(id,{...rule,views:[]});
+      rules.get(id).views.push(r.width+' px × '+rule.count);
+    }
+  }
+}
+add(report,'p','Layout checks completed on '+measured.length+' of '+data.rows.length+' screens.');
+for(const [key,s] of signals)add(report,'pre',key+' ('+s.widths.join(', ')+' px)\n'+s.check);
+if(!signals.size && measured.length)add(report,'p','No matching layout patterns on measured screens. Check whether the main action and headline still make sense without the logo.');
+add(report,'h2','Impeccable');
+add(report,'p','Static HTML snapshots scanned: '+scanned.length+' of '+data.rows.length+'. External stylesheets and interactive states require separate review.');
+for(const [id,rule] of rules)add(report,'pre',rule.name+' · '+id+'\n'+rule.views.join(' · ')+'\n'+rule.advice);
+if(!scanned.length)add(report,'p','Scan unavailable. No conclusion about design quality.');
+else if(!rules.size)add(report,'p','No rules matched in the scanned snapshots.');
 if(data.ai){add(report,'h2','AI recommendations');add(report,'pre',data.ai)}
+add(report,'h2','Responsive layout and accessibility');
+add(report,'p','Screenshots show the initial viewport. Accessibility checks cover selected rules.');
 for(const r of data.rows){
 let block=add(report,'article','');add(block,'h2',r.width+' px');
 if(r.error){add(block,'p','Could not capture this screen.');continue}

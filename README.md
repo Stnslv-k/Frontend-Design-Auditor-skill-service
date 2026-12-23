@@ -2,11 +2,21 @@
 
 [![License MIT](https://img.shields.io/badge/license-MIT-176052)](LICENSE)
 
-Check how a page fits four screen sizes, find accessibility issues and share a report with screenshots. Run the local web app with Docker or use the standalone skill to trace findings back to your code.
+Spot generic design patterns and see where they get in the way of a real task. The local app combines Impeccable with browser checks. The agent skill reviews the findings against your product, explains what to keep and proposes changes.
+
+**[Copy the design audit prompt](skills/frontend-design-auditor/references/design-review.md)** to use it with a coding agent without installing the skill.
 
 **[Download ZIP](https://github.com/Stnslv-k/Frontend-Design-Auditor-skill-service/archive/refs/heads/main.zip)** · [Sample audit](skills/frontend-design-auditor/examples/report/DESIGN-AUDIT.md) · [Agent skill](skills/frontend-design-auditor/README.md) · [Validation](docs/VALIDATION.md)
 
-![Open Audit showing a completed four-screen check and report export options](docs/open-audit.png)
+![Design review of the local clinic fixture displayed using a simulated example.org URL](docs/open-audit.png)
+
+*Clinic demo · The headline could describe dozens of businesses. Three equal panels give booking the same weight as secondary links. [See the design verdict and two alternatives](skills/frontend-design-auditor/examples/report/DESIGN-AUDIT.md#design-verdict).*
+
+| Start with | Best for | What you need |
+| --- | --- | --- |
+| [Web app](#run-your-first-audit) | Capture the page, spot recurring patterns and export evidence | Docker and a trusted public URL |
+| [Agent skill](#work-with-a-coding-agent) | Review identity, hierarchy, copy and usability in context | A coding agent and source, screenshots or an authorized preview |
+| [Standalone prompt](skills/frontend-design-auditor/references/design-review.md) | Try a read-only design review without installing the skill | An agent with access to your material |
 
 ## Run your first audit
 
@@ -31,6 +41,8 @@ You need Docker with Compose v2. No account, API key or AI provider is required.
 Press Ctrl+C to stop the service. Run `docker compose down` to remove its container and network. See the [service guide](service/README.md) for configuration and troubleshooting.
 
 ## What the report shows
+
+Start with **Design review**. Compare recurring patterns across widths, then inspect the Impeccable matches. These are review cues. A gradient or a grid alone cannot tell you how the page was made. For a contextual critique, use the agent workflow or optional AI review.
 
 Chromium opens one URL at **320, 390, 768 and 1440 CSS pixels**. Each capture shows the initial viewport. These are simulated screen sizes. The report includes horizontal overflow, H1 counts, missing image alt attributes, small text candidates and selected axe-core accessibility checks.
 

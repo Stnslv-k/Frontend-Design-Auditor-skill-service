@@ -3,8 +3,52 @@ h1,h2{line-height:1.2}h2{margin-top:2em;border-bottom:2px solid #087968}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
 img{max-width:100%;max-height:75vh}a{color:#006b60}pre{white-space:pre-wrap}</style><body><h1 id="interface-audit">Interface audit</h1>
 <p>Clinic appointment booking · local demo</p>
-<p>One page was checked. Review automated findings before acting on
-them.</p>
+<h2 id="design-verdict">Design verdict</h2>
+<p>Assuming the main task is booking a visit, the page gives the most
+space to the least useful information. Hide the clinic name and “Elevate
+your wellness journey” could introduce a gym, a meditation app or a
+supplement store. “Book appointment” is the first concrete promise a
+patient can act on.</p>
+<p><strong>Keep</strong> the direct labels for booking, results and
+contact. Patients returning for results need a clear shortcut.</p>
+<p><strong>Change</strong> the order of emphasis. The centered gradient
+hero, “SYSTEM READY” label and three equal panels make the page look
+like a software launch. The gradient can stay if it belongs to the
+clinic. The stronger intervention is to move booking into the opening
+section and give results and contact a smaller, consistent place
+nearby.</p>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>When to choose it</th>
+<th>First screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Booking first</td>
+<td>Patients already know the clinic</td>
+<td>A clear appointment heading, one prominent booking button and two
+secondary links</td>
+</tr>
+<tr>
+<td>Doctor first</td>
+<td>Patients need help choosing a clinician</td>
+<td>A doctor or specialty selector leading into booking, if supported by
+the existing workflow</td>
+</tr>
+</tbody>
+</table>
+<p>Start with <strong>booking first</strong>. It uses the existing
+actions without introducing a new flow. At 390 and 1440 px, check
+whether a visitor can identify how to book and where to find results
+before scrolling. Confirm the keyboard reaches all three actions in a
+logical order.</p>
+<h2 id="responsive-evidence">Responsive evidence</h2>
+<p>The following measurements cover the single demo page. The design
+verdict above is a contextual review, separate from the automated
+collector output.</p>
 <table>
 <thead>
 <tr>

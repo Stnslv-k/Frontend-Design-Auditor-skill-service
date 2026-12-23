@@ -14,6 +14,9 @@ Open [localhost:8787](http://localhost:8787), paste a complete public HTTPS URL,
 
 ## Results
 
+- Design review groups repeated sections, common English headline phrases and related visual cues across viewports. It also flags cases where all detected main actions start below the fold. Review the evidence against the purpose of the page.
+- Impeccable runs locally on temporary HTML snapshots of the rendered DOM. Scripts and frames are removed. Linked stylesheets are not inlined. Snapshots over 500,000 characters and failed scans count as unavailable. The tool receives a file path only. This differs from a live URL scan. Hallmark and the full contextual review belong to the agent workflow.
+
 - Chromium captures the first viewport at 390, 1440, 768 and 320 CSS pixels. These simulate widths, not physical devices.
 - Each view reports overflow, headings, small text candidates, missing alt attributes, card class counts and selected axe-core rules. Inspect the screenshots for errors, login walls, incomplete rendering or cookie notices.
 - Download text-only Markdown or a standalone HTML file with embedded screenshots. The print view supports Save as PDF in compatible browsers.
@@ -31,8 +34,10 @@ One URL per run, one job at a time. Only public IPv4 HTTP/HTTPS GET requests on 
 
 ## Development
 
-For development outside Docker, change into service/. The Python entry point is app:app. The UI is a single HTML file. Docker copies axe.min.js and its license from the pinned npm dependency into vendor/. To test outside Docker, install requirements.txt, install Playwright Chromium, run npm ci, create vendor/ and copy node_modules/axe-core/axe.min.js into it. Then run `python test_local.py`. TEST_BROWSER can point at a compatible Chromium executable. The test uses an in-memory response fixture with a real browser and checks local destination rejection. Docker and live AI provider integration still need independent validation.
+For development outside Docker, change into service/. The Python entry point is app:app. Install requirements.txt and Playwright Chromium, run `npm ci`, create vendor/ and copy node_modules/axe-core/axe.min.js into it. Run `export PATH="$PWD/node_modules/.bin:$PATH"` to expose Impeccable before starting the service or running `python test_local.py`. TEST_BROWSER can point at a compatible Chromium executable. Tests use an in-memory page with a real browser. AI responses are mocked.
 
 ## License
+
+The Docker build installs Impeccable 4.13.16 and copies its Linux engine and Apache 2.0 license into the image. See [Impeccable](https://github.com/pbakaus/impeccable).
 
 MIT for original files. Dependencies retain their licenses. [axe-core 4.10.3](https://github.com/dequelabs/axe-core/tree/v4.10.3) is included unchanged in the built image under MPL 2.0. Its license is available at /app/vendor/LICENSE in the image. See package-lock.json and requirements.txt for dependencies.

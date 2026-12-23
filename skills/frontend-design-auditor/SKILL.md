@@ -22,6 +22,8 @@ Identify the audience, page type (marketing/storefront/dashboard/editorial/tool)
 
 ## 2. Establish the baseline
 
+For design audits, follow [the design review brief](references/design-review.md) first. Record the product goal and visual reading order before reviewing scanner results. Lead the report with identity, hierarchy and task clarity. Keep responsive and accessibility checks as separate sections and escalate blocking defects regardless of category. For verify mode, revisit the original design hypotheses and compare the same states.
+
 1. Locate entry points, layouts, templates, reusable components and styling/token sources. Inspect stack and existing packages, not only JSX; include CSS, PHP templates, Tailwind configuration, theme.json, and rendered CMS content where relevant.
 2. If a browser can reach the page, render at actual desktop, tablet, and mobile widths (e.g. 1440, 768, 390 CSS px; also 320 for reflow). Inspect full page plus fold, scrolling, menus, dialogs, forms, navigation, and existing hover/focus/disabled/loading/error/empty/success states where safe. Check dark mode only if supported. Use screenshots and computed styles; verify keyboard interaction and responsive overflow. Record routes, widths, states, and screenshots if permitted. Do not assume all routes or states were covered.
 3. Run optional automated checks per [tooling.md](references/tooling.md) only when available and suitable. Prefer installed, verified packages; do not add dependencies simply to audit. Use source and live-browser checks together if feasible. If only a screenshot, source, or URL is available, explicitly limit findings to that evidence and avoid claims about invisible behavior.

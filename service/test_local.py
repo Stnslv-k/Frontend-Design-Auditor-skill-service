@@ -14,7 +14,12 @@ async def test():
             return httpx.Response(302,headers={'location':'/final'})
         if request.url.path == '/style.css':
             return httpx.Response(200,headers={'content-type':'text/css'},text='body{min-width:1000px}')
-        return httpx.Response(200,headers={'content-type':'text/html'},text='<html lang="en"><title>Test</title><link rel="stylesheet" href="style.css"><div>test</div><button></button></html>')
+        return httpx.Response(200,headers={'content-type':'text/html; charset=utf-8'},text="""<html lang="en"><title>Test</title>
+            <link rel="stylesheet" href="style.css">
+            <style>body{background:linear-gradient(120deg,#7c3aed,#4338ca);text-align:center}
+            p{font-size:10px;color:#aaa}</style>
+            <h1>Elevate your wellness journey</h1><p>Test</p><button></button>
+            <main><div><h2>✨ Book</h2></div><div><h2>🚀 Results</h2></div><div><h2>💎 Help</h2></div></main></html>""")
     original=httpx.AsyncClient
     def mock_client(**kwargs): return original(transport=httpx.MockTransport(stub),**kwargs)
     launch=BrowserType.launch
@@ -34,6 +39,9 @@ async def test():
             rows=response.json()['rows']
             print([(r['width'],r['overflow'],len(r['issues'])) for r in rows])
             assert len(rows)==4 and rows[0]['overflow']>=610 and rows[1]['overflow']==0 and rows[0]['issues']
+            for row in rows:
+                assert {'Repeated layout','Headline','Visual identity'} <= {s['topic'] for s in row['design']['signals']}
+                assert 'ai-color-palette' in row['design']['rules'], row['design']
             assert (await c.post('/audit',json={'url':'https://example.org/redirect'})).status_code==502
         fake = AsyncMock(return_value=[{'width':390,'image':'abc','address':'private-path'}])
         post = AsyncMock(return_value=httpx.Response(200,request=httpx.Request('POST','https://mock.invalid'),
