@@ -2,7 +2,7 @@
 
 [![License MIT](https://img.shields.io/badge/license-MIT-176052)](LICENSE)
 
-Spot generic design patterns and see where they get in the way of a real task. The local app combines Impeccable with browser checks. The agent skill reviews the findings against your product, explains what to keep and proposes changes.
+Spot generic design patterns and see where they get in the way of a real task. The local app combines Impeccable, Hallmark's sloplint and browser measurements. The agent skill reviews the findings against your product, explains what to keep and proposes changes.
 
 **[Copy the design audit prompt](skills/frontend-design-auditor/references/design-review.md)** to use it with a coding agent without installing the skill.
 
@@ -20,7 +20,7 @@ Spot generic design patterns and see where they get in the way of a real task. T
 
 ## Run your first audit
 
-You need Docker with Compose v2. No account, API key or AI provider is required.
+You need Docker with BuildKit and Compose 2.17 or later. No account, API key or AI provider is required.
 
 1. Download and unzip the project. Open a terminal in the folder containing `compose.yaml`.
 2. Start the service. The first build downloads Chromium and dependencies.
@@ -40,19 +40,39 @@ You need Docker with Compose v2. No account, API key or AI provider is required.
 
 Press Ctrl+C to stop the service. Run `docker compose down` to remove its container and network. See the [service guide](service/README.md) for configuration and troubleshooting.
 
-## What the report shows
+## How Hallmark and Impeccable work together
 
-Start with **Design review**. Compare recurring patterns across widths, then inspect the Impeccable matches. These are review cues. A gradient or a grid alone cannot tell you how the page was made. For a contextual critique, use the agent workflow or optional AI review.
+Run **one audit** to get both sets of findings. Docker includes both checkers. Neither requires a model, account or separate installation.
 
-Chromium opens one URL at **320, 390, 768 and 1440 CSS pixels**. Each capture shows the initial viewport. These are simulated screen sizes. The report includes horizontal overflow, H1 counts, missing image alt attributes, small text candidates and selected axe-core accessibility checks.
+| Report section | What to look for | Example from the clinic demo |
+| --- | --- | --- |
+| Design review | Patterns that compete with the primary task | Booking, results and support have equal visual weight |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Typography, contrast and palette choices | Small gray text is hard to read over the gradient |
+| [Hallmark · sloplint](https://github.com/nutlope/hallmark) | Generic copy, decorative elements and inconsistent styling | “Elevate” says little about booking. Emoji introduce every card |
+| Browser measurements | Whether a suspected problem affects the rendered page | The layout extends 610 px past a 390 px viewport |
 
-For example, the [clinic booking fixture](skills/frontend-design-auditor/examples/fixture/index.html) uses a fixed 1000 px layout. The [sample skill report](skills/frontend-design-auditor/examples/report/DESIGN-AUDIT.md) shows why testing desktop alone misses the problem.
+**In the web app**, Chromium opens one URL at 320, 390, 768 and 1440 CSS pixels. At each width the two scanners independently inspect the same temporary HTML snapshot. Scripts and frames are removed, and linked stylesheets are not inlined. Check the screenshots and browser measurements for context. A skipped scan appears as unavailable. The report also includes selected axe-core checks.
 
-| Viewport width | 320 px | 390 px | 768 px | 1440 px |
-| --- | ---: | ---: | ---: | ---: |
-| Horizontal overflow | 680 px | 610 px | 232 px | 0 px |
+**In the [standalone collector](skills/frontend-design-auditor/README.md#run-the-local-collector)**, Impeccable scans the live preview at its own default viewport and optionally scans your source. Hallmark checks the four HTML snapshots. The bundled checker runs automatically. The full Hallmark agent skill is a separate, optional review.
 
-After making the layout responsive, repeat the audit. Check that all three actions are reachable without scrolling sideways. Test keyboard navigation separately. Automated checks alone cannot establish accessibility conformance.
+### A clinic booking page, before and after
+
+We edited a copy of the [demo page](skills/frontend-design-auditor/examples/fixture/index.html) to name the task in the headline, remove decorative emoji, improve text contrast and let the cards stack on narrow screens. Then we ran the standalone collector again at the same URL.
+
+| Original demo | Edited test copy |
+| --- | --- |
+| ![Purple gradient and three cards with emoji under a generic headline](skills/frontend-design-auditor/examples/report/1440.png) | ![Booking headline and three text-only cards on a dark green background](docs/clinic-after.png) |
+
+| Check | Original | Edited copy |
+| --- | ---: | ---: |
+| Impeccable findings on the live URL | 5 | 0 |
+| Impeccable findings in source | 4 | 0 |
+| Distinct Hallmark rules per snapshot | 10 | 7 |
+| Horizontal overflow at 390 px | 610 px | 0 px |
+
+**What still needs work?** Hallmark caught a label that repeats the new headline. “Clinic appointments” adds little above “Book a clinic appointment.” Its overflow rule also fired, but measurements showed the edited page fit at all four widths. Fix the redundant copy and leave the layout alone.
+
+Count each underlying issue once, even if both tools flag it. Findings cannot establish who made the page or certify accessibility. [Read the design verdict](skills/frontend-design-auditor/examples/report/DESIGN-AUDIT.md) · [Review the test details](docs/VALIDATION.md#hallmark-and-impeccable)
 
 ## Work with a coding agent
 
@@ -70,8 +90,10 @@ To use both tools, give the agent the exported HTML file and access to your sour
 ```text
 $frontend-design-auditor audit
 Review report.html alongside the booking page source.
-Trace mobile overflow to the responsible component and CSS rule.
-List the affected widths and an acceptance test for each fix.
+Compare Hallmark and Impeccable findings against the screenshots.
+Which choices make the page feel generic or distract from booking?
+Group duplicate findings, explain what to keep and give a test for each fix.
+Check mobile overflow and keyboard access separately.
 Keep application files unchanged.
 ```
 

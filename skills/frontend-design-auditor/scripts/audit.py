@@ -3,6 +3,7 @@ import argparse, json, shutil, subprocess, os, re
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+import hallmark_scan
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("url")
@@ -32,6 +33,7 @@ if args.render:
     raise SystemExit
 out.mkdir(parents=True, exist_ok=False)
 baseline = json.loads((args.before/"metrics.json").read_text()) if args.before else None
+hallmark = {}
 if baseline and baseline["url"] != args.url:
     parser.error("Compare the same URL")
 metrics = {"url":args.url, "screens":{}, "detector":{}}
@@ -56,6 +58,10 @@ try:
                   elements: ['a[href]','form','input','button'].map(s=>document.querySelectorAll(s).length)
                 })""")
                 page.screenshot(path=str(out/f"{width}.png"),full_page=True,animations="disabled",timeout=12000)
+                try:
+                    hallmark[str(width)] = hallmark_scan.scan(page.evaluate(hallmark_scan.SNAPSHOT), row["overflow"])
+                except Exception:
+                    hallmark[str(width)] = None
                 old = baseline["screens"].get(str(width),{}).get("overflow","—") if baseline else "—"
                 lines.append(f"| {width} × {height} | {row['overflow']} | {old} | {row['alt']} | {row['empty']} |")
             except Exception as error:
@@ -93,6 +99,25 @@ for name,target in [("url",args.url),("source",str(args.source.resolve()) if arg
         status = type(error).__name__
         lines.append(f"- {name} — check failed ({status}).")
     metrics["detector"][name] = status
+lines += ["","## Hallmark · sloplint",""]
+views = {}
+for width, findings in hallmark.items():
+    if findings is None:
+        continue
+    for gate, item in findings.items():
+        key = (gate, item["evidence"], item["fix"])
+        views.setdefault(key, []).append(f"{width} px × {item['count']}")
+coverage = sum(v is not None for v in hallmark.values())
+metrics["detector"]["hallmark_views"] = coverage
+(out/"hallmark.json").write_text(json.dumps(hallmark, ensure_ascii=False, indent=2))
+lines.append(f"Static snapshots scanned: {coverage} of 4. Examples can overlap with Impeccable. Review each suggestion in context.")
+if not coverage:
+    lines.append("Hallmark unavailable. Check Node.js and snapshot size.")
+elif not views:
+    lines.append("No reviewable Hallmark findings on scanned snapshots.")
+for (gate, evidence, fix), widths in views.items():
+    sample = " ".join(evidence.split()).replace("`", "'")
+    lines.extend(["", f"- Gate {gate} ({', '.join(widths)}) — `{sample}`. {fix}"])
 lines += ["","## Screenshots",""]
 for width,row in metrics["screens"].items():
     if "error" not in row:

@@ -42,8 +42,11 @@ async def test():
             for row in rows:
                 assert {'Repeated layout','Headline','Visual identity'} <= {s['topic'] for s in row['design']['signals']}
                 assert 'ai-color-palette' in row['design']['rules'], row['design']
+                assert {'19','30a'} <= row['design']['hallmark'].keys(), row['design']
+                assert '20' not in row['design']['hallmark']
             assert (await c.post('/audit',json={'url':'https://example.org/redirect'})).status_code==502
-        fake = AsyncMock(return_value=[{'width':390,'image':'abc','address':'private-path'}])
+        fake = AsyncMock(return_value=[{'width':390,'image':'abc','address':'private-path',
+            'design':{'hallmark':{'19':{'evidence':'private-copy'}}}}])
         post = AsyncMock(return_value=httpx.Response(200,request=httpx.Request('POST','https://mock.invalid'),
             json={'choices':[{'message':{'content':'ok'}}]}))
         with patch.object(app,'resolve',resolve), patch.object(app,'collect',fake), \
@@ -57,6 +60,7 @@ async def test():
                 params['ai']=True
                 assert (await send('/audit',json=params)).json()['ai']=='ok'
                 assert 'private-path' not in str(post.call_args) and 'in English' in str(post.call_args)
+                assert 'private-copy' not in str(post.call_args) and 'hallmark' in str(post.call_args)
                 post.side_effect=httpx.ReadTimeout('secret')
                 result=(await send('/audit',json=params)).json()
                 assert result['rows'] and result['ai'].startswith('AI analysis is unavailable.') and 'secret' not in result['ai']

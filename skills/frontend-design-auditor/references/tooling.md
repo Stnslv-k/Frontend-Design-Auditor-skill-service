@@ -18,7 +18,9 @@ Replace src/ and the URL with actual scoped paths/address. Use an already availa
 
 JSX/TSX/Vue/Svelte static scans cannot fully evaluate the rendered layout, contrast or state. Scan live local or approved staged URLs when available. Inspect the output, version, errors and exit status; findings are not a tool execution failure. The documented current exit values distinguish clean (0), unable to scan (1), findings (2); verify for the release. Record raw results for comparison when permitted. A zero finding count is not proof of UX quality or accessibility; diagnose false positives and never hide findings merely to achieve zero.
 
-## Hallmark — optional second opinion
+## Hallmark — bundled static checks and optional agent review
+
+The collector runs pinned sloplint on each captured HTML snapshot. Review hallmark.json alongside url.json, source.json and screenshots. Exclude the Hallmark stamp requirement (20) and check overflow advice (34) against actual measurements. Report rule groups once across widths, with differences where present. Do not sum detector counts or treat a style convention as a usability failure. Only claim the separate agent review when actually performed.
 
 Official: https://github.com/nutlope/hallmark
 When installed/available and the user's request permits it, use its audit operation as an additional design review. Its documented invocations are /hallmark audit <path> (read-only) and /hallmark redesign <path> (changes existing UI). Don't delegate redesign unless explicitly authorized, and preserve the original copy and wiring. If instructions require explicit naming of Hallmark, honor that; this skill works independently of it.

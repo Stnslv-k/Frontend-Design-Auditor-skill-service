@@ -1,6 +1,9 @@
 services:
   audit:
-    build: ./service
+    build:
+      context: ./service
+      additional_contexts:
+        checks: ./skills/frontend-design-auditor/scripts
     ports:
       - "127.0.0.1:8787:8080"
     init: true

@@ -3,14 +3,13 @@ import asyncio
 import json
 import os
 import tempfile
+import sys
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("design.js").read_text()
-SNAPSHOT = """() => {
-    const copy = document.documentElement.cloneNode(true);
-    copy.querySelectorAll('script,iframe,object,embed,noscript').forEach(el => el.remove());
-    return copy.outerHTML.slice(0, 500001);
-}"""
+if not Path(__file__).with_name("hallmark_scan.py").exists():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills/frontend-design-auditor/scripts"))
+import hallmark_scan
 
 
 def scan(html):
@@ -38,12 +37,17 @@ def scan(html):
         return rules
 
 
-async def review(page):
-    result = {"signals": None, "rules": None}
+async def review(page, overflow):
+    result = {"signals": None, "rules": None, "hallmark": None}
     try:
         result["signals"] = await page.evaluate(SCRIPT)
-        html = await page.evaluate(SNAPSHOT)
-        result["rules"] = await asyncio.to_thread(scan, html)
+        html = await page.evaluate(hallmark_scan.SNAPSHOT)
+        checks = await asyncio.gather(asyncio.to_thread(scan, html),
+                                      asyncio.to_thread(hallmark_scan.scan, html, overflow),
+                                      return_exceptions=True)
+        for name, findings in zip(("rules", "hallmark"), checks):
+            if isinstance(findings, dict):
+                result[name] = findings
     except Exception:
         # Optional analysis must not discard a successful screenshot.
         pass

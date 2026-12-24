@@ -5,7 +5,7 @@
 <h1>What makes your design<br>feel generic?</h1>
 <form><input aria-label="Website URL" type="url" placeholder="https://example.com" required><button>Run audit</button></form>
 <label hidden><input type="checkbox"> Send the 390 px and 1440 px screenshots and audit findings to the configured AI provider</label>
-<small id="note">Review visual hierarchy, repeated patterns and copy with Impeccable and layout checks. Compare four screen sizes. No AI key required.</small>
+<small id="note">Review layout and copy with Impeccable and Hallmark. Compare four screen sizes. No AI key required.</small>
 <p id="status" role="status"></p><section></section></main>
 <script>
 const get=s=>document.querySelector(s),out=get('section'),statusEl=get('#status'),ai=get('[type=checkbox]');
@@ -48,6 +48,21 @@ add(report,'p','Static HTML snapshots scanned: '+scanned.length+' of '+data.rows
 for(const [id,rule] of rules)add(report,'pre',rule.name+' · '+id+'\n'+rule.views.join(' · ')+'\n'+rule.advice);
 if(!scanned.length)add(report,'p','Scan unavailable. No conclusion about design quality.');
 else if(!rules.size)add(report,'p','No rules matched in the scanned snapshots.');
+const gates=new Map(),checked=[];
+for(const r of data.rows){
+  if(!r.design?.hallmark)continue;
+  checked.push(r.width);
+  for(const [id,gate] of Object.entries(r.design.hallmark)){
+    const key=JSON.stringify([id,gate.evidence,gate.fix]);
+    if(!gates.has(key))gates.set(key,{...gate,id,views:[]});
+    gates.get(key).views.push(r.width+' px × '+gate.count);
+  }
+}
+add(report,'h2','Hallmark · sloplint');
+add(report,'p','Static HTML snapshots scanned: '+checked.length+' of '+data.rows.length+'. Each group shows one example. Treat style preferences as suggestions. Findings can overlap with Impeccable.');
+if(!checked.length)add(report,'p','Hallmark scan unavailable.');
+else if(!gates.size)add(report,'p','No reviewable Hallmark findings in the scanned snapshots.');
+for(const g of gates.values())add(report,'pre','Gate '+g.id+' · '+g.evidence+'\n'+g.views.join(' · ')+'\n'+g.fix);
 if(data.ai){add(report,'h2','AI recommendations');add(report,'pre',data.ai)}
 add(report,'h2','Responsive layout and accessibility');
 add(report,'p','Screenshots show the initial viewport. Accessibility checks cover selected rules.');

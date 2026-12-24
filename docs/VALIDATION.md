@@ -24,6 +24,21 @@ The last test launches real Chromium on mocked HTML with external network reques
 
 ## Evidence
 
+### Hallmark and Impeccable
+
+2026-12-24 · macOS arm64, Chrome, Node 24.19.0 and Docker Desktop linux/arm64. The Docker fixture passed with both scanners. The browser harness verified mobile layout, offline HTML images, Markdown, a live example.com check, and exports from a simulated clinic URL using the captured fixture results.
+
+The standalone collector ran twice on the same local URL using a disposable copy of the clinic fixture. The second pass changed the headline, label, icons, type, colors and grid. No production files were edited by the audit.
+
+| Check | Original | Edited copy |
+| --- | ---: | ---: |
+| Impeccable URL findings | 5 | 0 |
+| Impeccable source findings | 4 | 0 |
+| Hallmark active rule IDs per snapshot, excluding stamp | 10 | 7 |
+| Overflow at 390 px | 610 px | 0 px |
+
+Hallmark gates 19, 30a and 64 cleared. Gate 54 still identified “Clinic appointments” above “Book a clinic appointment”. Remove the redundant label unless it adds useful information. Gate 34 still fired, but none of the four edited views overflowed. Do not hide content to silence it. The edited page still has generic supporting copy and disabled focus outlines. These counts are not a combined quality score.
+
 ### Design review · 2026-12-23
 
 - Repeated the Compose checks above on Docker Desktop (Engine 28.0.4, Linux arm64, Compose 2.34.0) in a clean source copy without `.env`. Used `docker compose up --build` after the pull build. Verified loopback binding, hidden AI option, mocked consent and timeout, relative CSS, private destination rejection, redirects and template patterns at all four widths.

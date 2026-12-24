@@ -100,7 +100,7 @@ async def collect(url):
                       missing:document.querySelectorAll('img:not([alt])').length
                     })""")
                     row["image"] = base64.b64encode(await page.screenshot(type="jpeg",quality=73,timeout=6000)).decode()
-                    row["design"] = await design.review(page)
+                    row["design"] = await design.review(page, row["overflow"])
                     try:
                         await page.evaluate(axe)
                         row["issues"] = await asyncio.wait_for(page.evaluate("""async () => (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.slice(0,25).map(v=>({id:v.id,impact:v.impact,n:v.nodes.length,target:String(v.nodes[0].target).slice(0,120),fix:v.help.slice(0,180)}))"""),12)
@@ -139,7 +139,15 @@ async def audit(request:Request):
         result = {"rows":rows}
         if params.get("ai") is True and ai_url and model:
             try:
-                observations = [{k:v for k,v in r.items() if k not in ("image","address")} for r in rows]
+                observations = []
+                for r in rows:
+                    public = {k:v for k,v in r.items() if k not in ("image","address","design")}
+                    design_data = r.get("design", {})
+                    for tool in ("rules", "hallmark"):
+                        matches = design_data.get(tool)
+                        public[tool] = list(matches)[:25] if matches is not None else None
+                    public["signals"] = [s["topic"] for s in design_data.get("signals") or []]
+                    observations.append(public)
                 content = [{"type":"text","text":(
                     "Write the visual audit in English. Infer the visitor's main task and label assumptions. "
                     "Start with what gives the page its identity and what to preserve. Apply the logo swap test. "

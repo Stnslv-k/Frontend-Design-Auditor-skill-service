@@ -15,7 +15,8 @@ Open [localhost:8787](http://localhost:8787), paste a complete public HTTPS URL,
 ## Results
 
 - Design review groups repeated sections, common English headline phrases and related visual cues across viewports. It also flags cases where all detected main actions start below the fold. Review the evidence against the purpose of the page.
-- Impeccable runs locally on temporary HTML snapshots of the rendered DOM. Scripts and frames are removed. Linked stylesheets are not inlined. Snapshots over 500,000 characters and failed scans count as unavailable. The tool receives a file path only. This differs from a live URL scan. Hallmark and the full contextual review belong to the agent workflow.
+- Impeccable and Hallmark sloplint run independently on temporary HTML snapshots of the rendered DOM. Scripts and frames are removed. Linked stylesheets are not inlined. Snapshots over 500,000 characters and failed scans count as unavailable. Neither scanner receives a URL. The Docker build needs the sibling skill scripts from the repository, so use Compose from the root.
+- Hallmark groups active rules with one example per group. Gate 20 checks for Hallmark's own stamp and is excluded. Rule 34 is interpreted alongside actual overflow. Exported examples can contain page text. The optional AI request includes rule identifiers without Hallmark excerpts. Screenshots can still contain sensitive information.
 
 - Chromium captures the first viewport at 390, 1440, 768 and 320 CSS pixels. These simulate widths, not physical devices.
 - Each view reports overflow, headings, small text candidates, missing alt attributes, card class counts and selected axe-core rules. Inspect the screenshots for errors, login walls, incomplete rendering or cookie notices.
@@ -37,6 +38,8 @@ One URL per run, one job at a time. Only public IPv4 HTTP/HTTPS GET requests on 
 For development outside Docker, change into service/. The Python entry point is app:app. Install requirements.txt and Playwright Chromium, run `npm ci`, create vendor/ and copy node_modules/axe-core/axe.min.js into it. Run `export PATH="$PWD/node_modules/.bin:$PATH"` to expose Impeccable before starting the service or running `python test_local.py`. TEST_BROWSER can point at a compatible Chromium executable. Tests use an in-memory page with a real browser. AI responses are mocked.
 
 ## License
+
+Hallmark's static checker and photo metadata are [pinned with their MIT license](../skills/frontend-design-auditor/scripts/hallmark/README.md). The full agent skill is separate.
 
 The Docker build installs Impeccable 4.13.16 and copies its Linux engine and Apache 2.0 license into the image. See [Impeccable](https://github.com/pbakaus/impeccable).
 

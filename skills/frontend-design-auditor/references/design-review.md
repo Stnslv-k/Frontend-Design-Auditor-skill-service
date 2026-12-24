@@ -20,7 +20,7 @@ Apply these questions inspired by [LLM UI Smells](https://gist.github.com/birep/
 ## Cross-check the evidence
 
 - Run installed Impeccable on the relevant source directory and the authorized rendered URL when available. Use `impeccable detect --json <target>` for each. Record version, targets and failures. Inspect matching elements. Merge duplicates across widths and tools.
-- If Hallmark is available and permitted, run `/hallmark audit <path>` as an independent review. Never use redesign during an audit. Resolve disagreements with a screenshot, computed style or task walkthrough. Mark unavailable tools as skipped.
+- Inspect the collector's Hallmark sloplint groups in `hallmark.json`. If the user names Hallmark and the full skill is available, use `$hallmark audit <path>` in Codex for a separate read-only review. Never use redesign during an audit. Resolve disagreements with a screenshot, computed style or task walkthrough. Mark unavailable tools as skipped.
 - Never infer who authored a page. Never penalize a visual motif in isolation. Do not turn detector counts into a design score.
 
 ## Deliver a decision

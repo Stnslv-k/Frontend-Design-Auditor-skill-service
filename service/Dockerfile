@@ -13,6 +13,10 @@ RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.l
     && rm -rf /var/lib/apt/lists/* && useradd -m auditor
 COPY --from=assets /assets/node_modules/axe-core/axe.min.js /assets/node_modules/axe-core/LICENSE ./vendor/
 COPY --from=assets /assets/impeccable /usr/local/bin/impeccable
+COPY --from=assets /usr/local/bin/node /usr/local/bin/node
+COPY --from=checks /hallmark_scan.py ./
+COPY --from=checks /hallmark ./hallmark
+RUN node --permission --allow-fs-read=/app/hallmark hallmark/sloplint.mjs --help
 COPY --from=assets /assets/LICENSE.impeccable ./vendor/
 RUN impeccable detect --help >/dev/null
 COPY app.py design.py design.js index.html test_local.py ./
